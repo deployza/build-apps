@@ -14,8 +14,8 @@ Registry server auth, its token substituted at build time.
 ## Where it runs
 
 In Cloud Build, in the `maven-docker` image: each Java project's `cloudbuild.yaml` clones
-this repo and runs `build-maven.sh` (`build-parent-pom`'s does); infra-helm's will run
-`publish-file.sh`, after packaging a chart (*planned*). Cloud Build alone publishes
+this repo and runs `build-maven.sh` (`build-parent-pom`'s does); infra-helm's runs
+`publish-file.sh`, after packaging a chart. Cloud Build alone publishes
 releases; a developer publishes a `-SNAPSHOT` from their own machine, as
 `docs/publish-a-snapshot.md` says.
 
