@@ -1,6 +1,7 @@
 #!/bin/bash
 # The repo's own check, run as dz-project.yaml's commands.build: offline, and it writes
-# nothing. build-maven.sh parses, and so does maven-settings.xml.
+# nothing outside a temporary folder it removes. Every shell script parses, and so does
+# maven-settings.xml; publish-file.sh's release and snapshot logic passes its test.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -19,6 +20,10 @@ while IFS= read -r f; do
   esac
   bash -n "$f" || fail "bash -n failed: $f"
 done < <(files)
+
+# publish-file.sh against stubbed gcloud, mvn and curl, and a local git origin. Its
+# failures go to stderr.
+bash tests/publish-file-test.sh >/dev/null || fail "tests/publish-file-test.sh failed"
 
 # A Python that runs: python3, else python (on Windows, python3 may be a store stub).
 PY=""

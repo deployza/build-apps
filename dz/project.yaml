@@ -7,4 +7,4 @@ name: build-apps
 kind: ops
 designs: [design-platform, design-platform/build]    # the factory's design; the design of the build and operations
 commands:
-  build: bash check.sh            # its own check: offline, and it writes nothing
+  build: bash check.sh            # its own check: offline, and it writes nothing outside a temporary folder

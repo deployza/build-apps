@@ -1,0 +1,2 @@
+# Shell scripts run under bash on Linux, where a CR breaks them (OPS-31).
+*.sh text eol=lf

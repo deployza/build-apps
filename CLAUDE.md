@@ -13,8 +13,10 @@ This is an `ops` repo (`dz/project.yaml`): ai-harness's `ops-standards` rules (`
 apply, with its general and security rules, and design-platform's `build` design rules
 (`BLD-`), which it names under `designs:`. They cover secrets, cloud commands, installing and
 shell scripts across the `Build/` repos; this file keeps only what's true of this repo.
-**The check** is `bash check.sh` (`commands.build`): `build-maven.sh` and
-`maven-settings.xml` parse. It runs offline and writes nothing.
+**The check** is `bash check.sh` (`commands.build`): every shell script and
+`maven-settings.xml` parse, and `tests/publish-file-test.sh` runs `publish-file.sh`
+against stubbed `gcloud`, `mvn` and `curl` and a local git origin. It runs offline and
+writes nothing outside a temporary folder it removes.
 
 ## What this repo is
 
@@ -28,6 +30,14 @@ steps live here once, not copied per project.
   Contents:write), runs
   `mvn clean deploy`, then tags the source commit with the release version and
   pushes the tag to `github.com`.
+- `publish-file.sh` — publishes a file Maven doesn't build (first, infra-helm's
+  chart `.tgz`) with `mvn deploy:deploy-file`, under the coordinates it's given:
+  `<file> <groupId>:<artifactId>:<version>:<type> <tag>`. A `-SNAPSHOT` goes to
+  `private-snapshot-taiwan` every time, untagged; an `X.Y.Z` to
+  `private-release-taiwan` once (BLD-29: same contents pass, others fail), then the
+  commit is tagged `<tag>` and pushed with the PAT, never forced. Knows nothing of Helm.
+  Self-contained, not sharing code with `build-maven.sh`; no secret goes on a command
+  line.
 - `maven-settings.xml` — Artifact Registry Maven server auth; the
   `__ACCESS_TOKEN__` placeholder is replaced at build time.
 - `docs/publish-a-snapshot.md` — the developers' guide: publishing a `-SNAPSHOT`
