@@ -158,6 +158,9 @@
       "Bash(claude plugin marketplace add:*)",
       "Bash(claude mcp add:*)",
       "Bash(git commit --amend:*)"
+    ],
+    "additionalDirectories": [
+      "~/.dz"
     ]
   },
   "allowedMcpServers": [
@@ -167,126 +170,5 @@
     {
       "serverUrl": "https://src-graphify.deployza.com/mcp"
     }
-  ],
-  "sandbox": {
-    "enabled": true,
-    "allowUnsandboxedCommands": false,
-    "excludedCommands": [
-      "gcloud *",
-      "gsutil *",
-      "bash *dz.sh* setup*",
-      "bash *dz.sh* --show setup*",
-      "bash *dz.sh* publish*",
-      "bash *dz.sh* --show publish*",
-      "bash *dz.sh* review push*",
-      "bash *dz.sh* settings --apply*"
-    ],
-    "network": {
-      "allowedDomains": [
-        "repo.maven.apache.org",
-        "repo1.maven.org",
-        "asia-east1-maven.pkg.dev",
-        "pypi.org",
-        "files.pythonhosted.org",
-        "registry.npmjs.org"
-      ],
-      "allowLocalBinding": true
-    },
-    "filesystem": {
-      "allowWrite": [
-        "~/.m2/repository",
-        "~/.npm",
-        "~/.cache/pip",
-        "~/.cache/uv",
-        "~/Library/Caches/pip",
-        "~/Library/Caches/uv"
-      ]
-    },
-    "credentials": {
-      "files": [
-        {
-          "path": "~/.config/gcloud",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.config/gh",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.git-credentials",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.config/git/credentials",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.ssh",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.npmrc",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.pypirc",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.m2/settings.xml",
-          "mode": "deny"
-        },
-        {
-          "path": "~/.m2/settings-security.xml",
-          "mode": "deny"
-        }
-      ],
-      "envVars": [
-        {
-          "name": "GOOGLE_APPLICATION_CREDENTIALS",
-          "mode": "deny"
-        },
-        {
-          "name": "CLOUDSDK_AUTH_ACCESS_TOKEN_FILE",
-          "mode": "deny"
-        },
-        {
-          "name": "CLOUDSDK_AUTH_CREDENTIAL_FILE_OVERRIDE",
-          "mode": "deny"
-        },
-        {
-          "name": "GH_TOKEN",
-          "mode": "deny"
-        },
-        {
-          "name": "GITHUB_TOKEN",
-          "mode": "deny"
-        },
-        {
-          "name": "GH_ENTERPRISE_TOKEN",
-          "mode": "deny"
-        },
-        {
-          "name": "NPM_TOKEN",
-          "mode": "deny"
-        },
-        {
-          "name": "NODE_AUTH_TOKEN",
-          "mode": "deny"
-        },
-        {
-          "name": "TWINE_PASSWORD",
-          "mode": "deny"
-        },
-        {
-          "name": "UV_PUBLISH_TOKEN",
-          "mode": "deny"
-        },
-        {
-          "name": "UV_PUBLISH_PASSWORD",
-          "mode": "deny"
-        }
-      ]
-    }
-  }
+  ]
 }
