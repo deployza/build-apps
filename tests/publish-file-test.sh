@@ -5,11 +5,22 @@
 # removed on exit.
 set -euo pipefail
 
-SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/publish-file.sh"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 T="$(mktemp -d "${TMPDIR:-/tmp}/publish-file-test.XXXXXX")"
 trap 'rm -rf "$T" || echo "publish-file-test: could not remove $T" >&2' EXIT
-mkdir "$T/bin" "$T/ar" "$T/home"
+mkdir "$T/bin" "$T/ar" "$T/home" "$T/build-apps" "$T/no-url"
 : >"$T/gitconfig"
+
+# The script runs beside a copy of maven-settings.xml whose URLs name a fake host, so a
+# deploy or download that reaches it took its URL from the settings. In no-url's copy,
+# the snapshot repository has no <url>.
+AR=https://ar.example.invalid/maven
+for d in build-apps no-url; do cp "$REPO_DIR/publish-file.sh" "$T/$d/"; done
+sed "s#https://asia-east1-maven.pkg.dev/dz-builds#$AR#" "$REPO_DIR/maven-settings.xml" \
+  >"$T/build-apps/maven-settings.xml"
+sed '/<url>.*private-snapshot-taiwan<\/url>/d' "$T/build-apps/maven-settings.xml" \
+  >"$T/no-url/maven-settings.xml"
+SCRIPT="$T/build-apps/publish-file.sh"
 
 export PATH="$T/bin:$PATH" FAKE_AR="$T/ar" CALLS="$T/calls" HOME="$T/home"
 export GIT_CONFIG_GLOBAL="$T/gitconfig" GIT_CONFIG_NOSYSTEM=1
@@ -40,7 +51,7 @@ for a in "$@"; do
     -DartifactId=*) art="${a#*=}" ;;
     -Dversion=*) v="${a#*=}" ;;
     -Dpackaging=*) t="${a#*=}" ;;
-    -Durl=*) repo="${a##*/}" ;;
+    -Durl=*) url="${a#*=}"; repo="${url##*/}" ;;
   esac
   [ "$prev" = -s ] && settings="$a"
   prev="$a"
@@ -49,14 +60,17 @@ grep -q fake-access-token "$settings" && ! grep -q __ACCESS_TOKEN__ "$settings" 
   { echo "mvn stub: the settings have no token" >&2; exit 3; }
 dir="$FAKE_AR/$repo/${g//.//}/$art/$v"
 mkdir -p "$dir" && cp "$file" "$dir/$art-$v.$t"
-echo "deploy $repo $g:$art:$v:$t" >>"$CALLS"
+echo "deploy $url $g:$art:$v:$t" >>"$CALLS"
 EOF
 # curl: serves the registry folder, or FAKE_STATUS; the token must come on stdin.
 cat >"$T/bin/curl" <<'EOF'
 #!/bin/bash
 grep -q 'oauth2accesstoken:fake-access-token' || { echo "curl stub: no token" >&2; exit 3; }
 while [ "$#" -gt 1 ]; do [ "$1" = -o ] && out="$2"; shift; done
-path="$FAKE_AR/${1#https://asia-east1-maven.pkg.dev/dz-builds/}"
+case "$1" in
+  https://ar.example.invalid/maven/*) path="$FAKE_AR/${1#https://ar.example.invalid/maven/}" ;;
+  *) echo "curl stub: not the settings' host: $1" >&2; exit 3 ;;
+esac
 if [ -n "${FAKE_STATUS:-}" ]; then printf '%s' "$FAKE_STATUS"
 elif [ -f "$path" ]; then cp "$path" "$out" && printf 200
 else printf 404; fi
@@ -84,7 +98,8 @@ run() {
   cat "$T/out" >>"$T/all-out"
   [ "$rc" = "$want" ] || { echo "exit $rc, not $want:" >&2; cat "$T/out" >&2; return 1; }
 }
-deploys() { [ "$(grep -c . "$CALLS")" = "$1" ] && { [ "$1" = 0 ] || grep -q "deploy $2 " "$CALLS"; }; }
+# deploys <count> [<repository>]: count deploys, each to the settings' URL for it.
+deploys() { [ "$(grep -c . "$CALLS")" = "$1" ] && { [ "$1" = 0 ] || grep -q "deploy $AR/$2 " "$CALLS"; }; }
 origin_tag() { git --git-dir="$T/origin.git" rev-parse -q --verify "refs/tags/$1^{commit}"; }
 # chart <tgz> <values> <mtime>: a chart folder, packed, with its files' mtime set.
 chart() {
@@ -141,6 +156,12 @@ check "  and publishes nothing" deploys 0
 check "a version not X.Y.Z fails" run 1 "$T/a.tgz" "$G:demo:0.1:tgz" demo-0.1
 check "  before it publishes" deploys 0
 check "a bad tag name fails" run 1 "$T/a.tgz" "$G:demo:0.4.0:tgz" "demo..0.4.0"
+SCRIPT="$T/no-url/publish-file.sh"
+check "a repository with no <url> in the settings fails" \
+  run 1 "$T/a.tgz" "$G:demo:0.5.0-SNAPSHOT:tgz" demo-0.5.0-SNAPSHOT
+check "  naming it" grep -q "no one <repository> private-snapshot-taiwan" "$T/out"
+check "  before it publishes" deploys 0
+SCRIPT="$T/build-apps/publish-file.sh"
 check "no secret is printed" sh -c '! grep -qE "fake-access-token|fake-pat" "$1"' - "$T/all-out"
 
 [ "$failures" = 0 ] || { echo "publish-file-test: $failures failed" >&2; exit 1; }

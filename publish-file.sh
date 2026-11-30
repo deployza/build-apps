@@ -7,7 +7,8 @@
 #   bash build-apps/publish-file.sh <file> <groupId>:<artifactId>:<version>:<type> <tag>
 #
 # The version alone picks the repository. X.Y.Z-SNAPSHOT: private-snapshot-taiwan, published
-# every time, and not tagged. X.Y.Z: private-release-taiwan, published once. A release
+# every time, and not tagged. X.Y.Z: private-release-taiwan, published once. Each
+# repository's URL is read from maven-settings.xml, the <repository> of that id. A release
 # already published with the same contents (a tarball's files, unpacked; any other file,
 # its bytes) isn't published again; with other contents, it fails. Then the commit is
 # tagged <tag> and the tag pushed: a tag already on this commit passes, and one on another
@@ -20,7 +21,6 @@
 set -euo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-AR_URL=https://asia-east1-maven.pkg.dev/dz-builds
 DEPLOY_FILE=org.apache.maven.plugins:maven-deploy-plugin:3.1.3:deploy-file
 PAT_SECRET=deployza-github-fine-grained-token
 NAME_RE='^[A-Za-z0-9][A-Za-z0-9._-]*$'
@@ -32,6 +32,22 @@ run() {
   local secs="$1"
   shift
   timeout "$secs" "$@" </dev/null
+}
+
+# repo_url <id>: the <url> of the one <repository> whose <id> is <id> in maven-settings.xml,
+# where the repositories' URLs are written, so none is written here.
+repo_url() {
+  local url
+  url="$(awk -v id="$1" '
+    /<repository>/ { inrepo = 1; rid = ""; rurl = "" }
+    inrepo && match($0, /<id>[^<]*<\/id>/) { rid = substr($0, RSTART + 4, RLENGTH - 9) }
+    inrepo && match($0, /<url>[^<]*<\/url>/) { rurl = substr($0, RSTART + 5, RLENGTH - 11) }
+    /<\/repository>/ { if (rid == id) { n++; found = rurl }; inrepo = 0 }
+    END { if (n == 1) print found }' "$HERE/maven-settings.xml")" ||
+    die "could not read $HERE/maven-settings.xml"
+  [[ "$url" =~ ^https://[^[:space:]]+$ ]] ||
+    die "maven-settings.xml has no one <repository> $1 with an https <url>"
+  printf '%s' "${url%/}"
 }
 
 # write_settings <file>: maven-settings.xml with the build's gcloud access token, into
@@ -77,21 +93,23 @@ IFS=: read -r GROUP ARTIFACT VERSION TYPE EXTRA <<<"$2"
   die "the version is not X.Y.Z or X.Y.Z-SNAPSHOT: $VERSION"
 [[ "$TAG" =~ $NAME_RE ]] && git check-ref-format "refs/tags/$TAG" || die "not a tag name: $TAG"
 COORDS="$GROUP:$ARTIFACT:$VERSION:$TYPE"
+if [[ "$VERSION" == *-SNAPSHOT ]]; then REPO=private-snapshot-taiwan; else REPO=private-release-taiwan; fi
+REPO_URL="$(repo_url "$REPO")"
 
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/publish-file.XXXXXX")"
 trap 'rm -rf "$WORK" || echo "publish-file: could not remove $WORK" >&2' EXIT
 
-# deploy <repository>: deploy:deploy-file, which makes the POM from the coordinates.
+# deploy: deploy:deploy-file to REPO, which makes the POM from the coordinates.
 deploy() {
-  echo "***** publishing $COORDS to $1"
+  echo "***** publishing $COORDS to $REPO"
   run 900 mvn -B -s "$WORK/settings.xml" -Dmaven.repo.local="$WORK/m2" "$DEPLOY_FILE" \
     -Dfile="$FILE" -DgroupId="$GROUP" -DartifactId="$ARTIFACT" -Dversion="$VERSION" \
-    -Dpackaging="$TYPE" -DgeneratePom=true -DrepositoryId="$1" -Durl="$AR_URL/$1"
+    -Dpackaging="$TYPE" -DgeneratePom=true -DrepositoryId="$REPO" -Durl="$REPO_URL"
 }
 
 # fetch_release: downloads the published release to $WORK/published; 1 if there's none.
 fetch_release() {
-  local url="$AR_URL/private-release-taiwan/${GROUP//.//}/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.$TYPE"
+  local url="$REPO_URL/${GROUP//.//}/$ARTIFACT/$VERSION/$ARTIFACT-$VERSION.$TYPE"
   local status
   # The token goes by curl's config on stdin, never its arguments (SEC-82).
   status="$(printf 'user = "oauth2accesstoken:%s"\n' "$ACCESS_TOKEN" |
@@ -151,7 +169,7 @@ echo "***** configuring settings.xml"
 write_settings "$WORK/settings.xml"
 
 if [[ "$VERSION" == *-SNAPSHOT ]]; then
-  deploy private-snapshot-taiwan
+  deploy
   echo "***** published $COORDS; a snapshot isn't tagged"
   exit 0
 fi
@@ -163,7 +181,7 @@ REMOTE_TAG="$(remote_tag)"
   die "the tag $TAG is on $REMOTE_TAG, not this commit $HEAD: bump the version past $VERSION"
 
 if ! fetch_release; then
-  deploy private-release-taiwan
+  deploy
 elif same_contents; then
   echo "***** $COORDS is already published with the same contents; not publishing it again"
 else

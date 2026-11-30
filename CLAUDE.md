@@ -37,7 +37,8 @@ steps live here once, not copied per project.
   `private-release-taiwan` once (BLD-29: same contents pass, others fail), then the
   commit is tagged `<tag>` and pushed with the PAT, never forced. Knows nothing of Helm.
   Self-contained, not sharing code with `build-maven.sh`; no secret goes on a command
-  line.
+  line. Each repository's URL comes from `maven-settings.xml`'s `<repository>` of that
+  id: no URL is written in the script.
 - `maven-settings.xml` — Artifact Registry Maven server auth; the
   `__ACCESS_TOKEN__` placeholder is replaced at build time.
 - `docs/publish-a-snapshot.md` — the developers' guide: publishing a `-SNAPSHOT`
