@@ -130,7 +130,13 @@
       "Bash(bash *dz.sh* backlog *)",
       "Bash(bash *dz.sh* task *)",
       "Bash(bash *dz.sh* store status*)",
-      "Bash(bash *dz.sh* store pull*)"
+      "Bash(bash *dz.sh* store pull*)",
+      "Bash(grep:*)",
+      "Bash(cut:*)",
+      "Bash(head:*)",
+      "Bash(tail:*)",
+      "Bash(wc:*)",
+      "Bash(sort:*)"
     ],
     "ask": [
       "Bash(git clean:*)",
@@ -154,7 +160,10 @@
       "PowerShell(git switch --force:*)",
       "PowerShell(git switch --discard-changes:*)",
       "PowerShell(git switch -C:*)",
-      "PowerShell(git branch -D:*)"
+      "PowerShell(git branch -D:*)",
+      "Bash(sort* -o*)",
+      "Bash(sort*--output*)",
+      "Bash(sort*--compress-program*)"
     ],
     "deny": [
       "Edit(.claude/**)",
