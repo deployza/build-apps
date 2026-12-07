@@ -125,7 +125,7 @@ gcloud artifacts versions list --project=dz-builds --location=asia-east1 \
 ## Naming it in a target
 
 A host deploys what its target in the release bucket, `gs://dz-builds-releases`, names. The
-bucket's working copy is build-ops-data, whose `CLAUDE.md` (_How it's used_) has the steps
+bucket's working copy is build-releases, whose `CLAUDE.md` (_How it's used_) has the steps
 and the sync commands.
 
 - **The target already names this `-SNAPSHOT`:** push the host from build-ops' `ansible/`
@@ -141,7 +141,7 @@ and the sync commands.
   it, and push.
 
   An app whose pipeline doesn't run `publish-version.sh` yet (*planned*: family-auth's is
-  the first) still has its version added by hand in build-ops-data, and synced.
+  the first) still has its version added by hand in build-releases, and synced.
 
 A snapshot's earlier build can't be named again: to roll back, name a release.
 
