@@ -22,7 +22,6 @@
       "Bash(bash *dz.sh* context*)",
       "Bash(bash *dz.sh* help*)",
       "Bash(bash *dz.sh* review latest*)",
-      "Bash(bash *dz.sh* run-plan*)",
       "Bash(bash *dz.sh* tidy files*)",
       "Bash(bash *dz.sh* tidy changed*)",
       "Bash(bash *dz.sh* check)",
@@ -128,7 +127,6 @@
       "Bash(bash *dz.sh* check-repo)",
       "Bash(bash *dz.sh* backlog)",
       "Bash(bash *dz.sh* backlog *)",
-      "Bash(bash *dz.sh* task *)",
       "Bash(bash *dz.sh* store status*)",
       "Bash(bash *dz.sh* store pull*)",
       "Bash(grep:*)",
@@ -136,19 +134,13 @@
       "Bash(head:*)",
       "Bash(tail:*)",
       "Bash(wc:*)",
-      "Bash(sort:*)"
+      "Bash(sort:*)",
+      "Bash(git tag:*)",
+      "PowerShell(git tag:*)",
+      "Bash(bash *dz.sh* lock *)"
     ],
     "ask": [
       "Bash(git clean:*)",
-      "Bash(rm -r:*)",
-      "Bash(rm -R:*)",
-      "Bash(rm -rf:*)",
-      "Bash(rm -fr:*)",
-      "Bash(rm --recursive:*)",
-      "Bash(del /s:*)",
-      "Bash(rmdir /s:*)",
-      "PowerShell(Remove-Item * -Recurse*)",
-      "PowerShell(Remove-Item * -r *)",
       "Edit(.github/workflows/**)",
       "Bash(git switch -f:*)",
       "Bash(git switch --force:*)",
@@ -172,7 +164,6 @@
       "Bash(git reset:*)",
       "Bash(git revert:*)",
       "Bash(git cherry-pick:*)",
-      "Bash(git tag:*)",
       "Bash(git stash drop:*)",
       "Bash(git stash clear:*)",
       "Bash(git remote add:*)",
@@ -304,7 +295,6 @@
       "PowerShell(git reset:*)",
       "PowerShell(git revert:*)",
       "PowerShell(git cherry-pick:*)",
-      "PowerShell(git tag:*)",
       "PowerShell(git stash drop:*)",
       "PowerShell(git stash clear:*)",
       "PowerShell(git remote add:*)",
@@ -343,12 +333,19 @@
       "Bash(gh repo unarchive:*)",
       "Bash(gh repo fork:*)",
       "Bash(gh repo sync:*)",
-      "Bash(gh repo deploy-key:*)"
+      "Bash(gh repo deploy-key:*)",
+      "Bash(git tag*--delete*)",
+      "Bash(git tag* -d *)",
+      "Bash(git tag*--force*)",
+      "Bash(git tag* -f*)",
+      "PowerShell(git tag*--delete*)",
+      "PowerShell(git tag* -d *)",
+      "PowerShell(git tag*--force*)",
+      "PowerShell(git tag* -f*)"
     ],
     "additionalDirectories": [
       "~/.dz"
-    ],
-    "defaultMode": "acceptEdits"
+    ]
   },
   "allowedMcpServers": [
     {
