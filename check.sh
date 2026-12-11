@@ -1,8 +1,8 @@
 #!/bin/bash
 # The repo's own check, run as dz-project.yaml's commands.build: offline, and it writes
 # nothing outside a temporary folder it removes. Every shell script parses, and so does
-# maven-settings.xml; publish-file.sh's release and snapshot logic, publish-version.sh's, and
-# build-maven.sh's --app pass their tests.
+# maven-settings.xml; publish-file.sh's release and snapshot logic, and build-maven.sh's, pass
+# their tests.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")"
 
@@ -25,9 +25,7 @@ done < <(files)
 # publish-file.sh against stubbed gcloud, mvn and curl, and a local git origin. Its
 # failures go to stderr.
 bash tests/publish-file-test.sh >/dev/null || fail "tests/publish-file-test.sh failed"
-# publish-version.sh against stubbed gcloud and curl, the release bucket a local folder.
-bash tests/publish-version-test.sh >/dev/null || fail "tests/publish-version-test.sh failed"
-# build-maven.sh's --app: publish-version.sh runs before mvn deploy, and its failure stops it.
+# build-maven.sh, with and without --app, which publishes nothing more.
 bash tests/build-maven-test.sh >/dev/null || fail "tests/build-maven-test.sh failed"
 
 # A Python that runs: python3, else python (on Windows, python3 may be a store stub).

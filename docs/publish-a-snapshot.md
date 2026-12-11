@@ -4,9 +4,9 @@ A developer publishes an app's `-SNAPSHOT` to Artifact Registry from their own m
 `mvn deploy`, because Cloud Build is too slow for every change. Only Cloud Build publishes a
 release (design-platform's BLD-24), through this repo's `build-maven.sh`. Every artifact,
 snapshot or release, goes to the Maven repositories and nowhere else (BLD-23): no copy goes
-into a bucket. A new version, snapshot or release, is first built by Cloud Build, which
-publishes its version to the release bucket (BLD-30); a laptop only rebuilds a snapshot's
-WAR after that.
+into a bucket. A build publishes the artifact alone: the app version, which names the
+artifact and holds its format (`deploy/templates/`), is written by the deployment team in
+build-releases (git), once you tell them the version is built.
 
 ## Who can
 
@@ -124,35 +124,28 @@ gcloud artifacts versions list --project=dz-builds --location=asia-east1 \
 
 ## Naming it in a target
 
-A host deploys what its target in the release bucket, `gs://dz-builds-releases`, names. The
-bucket's working copy is build-releases, whose `CLAUDE.md` (_How it's used_) has the steps
-and the sync commands.
+A host deploys what its target in build-releases (git, `main`) names; build-releases'
+`CLAUDE.md` (_How it's used_) has the steps. The deployment team owns it.
 
 - **The target already names this `-SNAPSHOT`:** push the host from build-ops' `ansible/`
   folder (`cd ansible && ansible-playbook playbooks/<host>.yml --tags <app>`). A `-SNAPSHOT`
   version deploys its newest build, and the deploy log records which one it got.
-- **A new `-SNAPSHOT` version:** its version, `versions/<app>/<version>/`, is published by
-  Cloud Build, never by hand (BLD-30). Push the commit that sets the new version in
-  `pom.xml`, with the app's `deploy/templates/`, and let the app's trigger build it: its
-  first build runs `build-maven.sh --app <app>`, whose `publish-version.sh` writes `version.properties` and
-  `templates/` (BLD-25), then publishes the WAR. Once it has, `mvn clean deploy` from your
-  machine replaces the WAR as often as you like. Then change the app's line in
-  `vm-targets/<host>/target.properties`, with the app's files if the format changed, sync
-  it, and push.
-
-  An app whose pipeline doesn't run `build-maven.sh --app` yet, and so not
-  `publish-version.sh`, still has its version added by hand in build-releases, and synced.
+- **A new `-SNAPSHOT` version:** set it in `pom.xml` and publish it (`mvn clean deploy`, or
+  let the app's trigger build it), then tell the deployment team the version and point them
+  at the commit's `deploy/templates/`. They add `versions/<app>/<version>/` to build-releases
+  (`version.properties`, `artifact=<coordinates>`, and `templates/`, those files as they
+  are), change the app's line in `vm-targets/<host>/target.properties` with the app's files
+  if the format changed, push it to `main`, and push the host.
 
 A snapshot's earlier build can't be named again: to roll back, name a release.
 
 ## Changing the format
 
-A version's folder is written by its first Cloud Build and never changes, a `-SNAPSHOT`'s
+A version's folder in build-releases never changes once it's written, a `-SNAPSHOT`'s
 included. To add, rename or drop a key or a file in `deploy/templates/`, bump the version
-in `pom.xml` and push: a Cloud Build whose templates differ from its version's stops before
-it publishes anything, the WAR included, and names the version to bump. A laptop's
-`mvn deploy` publishes the WAR alone, so it doesn't catch a format change: a target with
-the new keys would fail its check against the old templates (BLD-26) when it's pushed.
+in `pom.xml`, and tell the deployment team: they add the new version with the new
+templates. Nothing in the build checks this: a target written for the new keys would fail
+its check against the old version's templates (BLD-26) when it's pushed.
 
 ## A release from your machine fails
 

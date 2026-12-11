@@ -3,14 +3,14 @@
 #
 #   ./build-apps/build-maven.sh [--app <app>]
 #
-# With --app, the project is an app: its version, versions/<app>/<version>/ in the release
-# bucket, is published from its deploy/templates/ by publish-version.sh, before mvn deploy,
-# and a version whose templates differ stops the build before anything is published (BLD-30).
+# --app <app> is accepted and does nothing (since 2026-12-11), so the app pipelines that still
+# pass it build unchanged: a build publishes its artifact alone, and the deployment team writes
+# the app version, versions/<app>/<version>/, in build-releases (design-platform's decision
+# "2026-12-11: Builds publish artifacts; the deployment team owns build-releases").
 set -euo pipefail
 
 # The build's workspace; BUILD_MAVEN_WORKSPACE is for tests/build-maven-test.sh only.
 WS="${BUILD_MAVEN_WORKSPACE:-/workspace}"
-HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 APP=""
 case "$#:${1:-}" in
@@ -41,12 +41,8 @@ VERSION=$(evaluate project.version)
 
 echo "VERSION=$VERSION" >> "$WS/version.txt"
 
-# PUBLISH THE APP VERSION (an app only), before anything else is published
-if [ -n "$APP" ]; then
-  echo "***** publishing the version of $APP"
-  COORDS="$(evaluate project.groupId):$(evaluate project.artifactId):$VERSION:$(evaluate project.packaging)"
-  bash "$HERE/publish-version.sh" "$APP" "$COORDS"
-fi
+# --app: nothing to publish but the artifact (the header says why)
+[ -z "$APP" ] || echo "***** --app $APP: the app version is the deployment team's, in build-releases; publishing the artifact alone"
 
 # CONFIGURE GITHUB CREDENTIALS
 echo "***** configuring .git-credentials"
