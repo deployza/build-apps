@@ -66,9 +66,9 @@ steps live here once, not copied per project.
 
 - This repo was renamed (`build-scripts` → `build-app-scripts` → `build-apps`).
   Callers (e.g. `build-parent-pom/cloudbuild.yaml`) clone
-  `https://github.com/deployza/build-apps.git`, but two still clone
-  `https://bitbucket.org/deployza/build-scripts.git`: `infra-zookeeper`'s and
-  `deployza-spring-routing`'s `cloudbuild.yaml`. Changing them is up to their owners.
+  `https://github.com/deployza/build-apps.git`, but one still clones
+  `https://bitbucket.org/deployza/build-scripts.git`: `infra-zookeeper`'s
+  `cloudbuild.yaml`. Changing them is up to their owners.
 - Source is on GitHub via Cloud Build's Git connector (browser OAuth). The
   connector's token (`deployza-github-github-oauthtoken-f606bd` in `dz-builds`)
   is read-only and cannot push — pushing tags with it returns HTTP 403. So

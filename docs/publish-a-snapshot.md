@@ -140,8 +140,8 @@ and the sync commands.
   `vm-targets/<host>/target.properties`, with the app's files if the format changed, sync
   it, and push.
 
-  An app whose pipeline doesn't run `publish-version.sh` yet (*planned*: family-auth's is
-  the first) still has its version added by hand in build-releases, and synced.
+  An app whose pipeline doesn't run `build-maven.sh --app` yet, and so not
+  `publish-version.sh`, still has its version added by hand in build-releases, and synced.
 
 A snapshot's earlier build can't be named again: to roll back, name a release.
 
