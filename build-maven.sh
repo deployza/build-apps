@@ -5,7 +5,7 @@
 #
 # --app <app> is accepted and does nothing (since 2026-12-11), so the app pipelines that still
 # pass it build unchanged: a build publishes its artifact alone, and the deployment team writes
-# the app version, versions/<app>/<version>/, in build-releases (design-platform's decision
+# the app version, versions/<app>/<version>/, in build-data (design-platform's decision
 # "2026-12-11: Builds publish artifacts; the deployment team owns build-releases").
 set -euo pipefail
 
@@ -42,7 +42,7 @@ VERSION=$(evaluate project.version)
 echo "VERSION=$VERSION" >> "$WS/version.txt"
 
 # --app: nothing to publish but the artifact (the header says why)
-[ -z "$APP" ] || echo "***** --app $APP: the app version is the deployment team's, in build-releases; publishing the artifact alone"
+[ -z "$APP" ] || echo "***** --app $APP: the app version is the deployment team's, in build-data; publishing the artifact alone"
 
 # CONFIGURE GITHUB CREDENTIALS
 echo "***** configuring .git-credentials"

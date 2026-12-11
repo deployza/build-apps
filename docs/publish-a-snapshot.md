@@ -6,7 +6,7 @@ release (design-platform's BLD-24), through this repo's `build-maven.sh`. Every 
 snapshot or release, goes to the Maven repositories and nowhere else (BLD-23): no copy goes
 into a bucket. A build publishes the artifact alone: the app version, which names the
 artifact and holds its format (`deploy/templates/`), is written by the deployment team in
-build-releases (git), once you tell them the version is built.
+build-data (git), once you tell them the version is built.
 
 ## Who can
 
@@ -124,7 +124,7 @@ gcloud artifacts versions list --project=dz-builds --location=asia-east1 \
 
 ## Naming it in a target
 
-A host deploys what its target in build-releases (git, `main`) names; build-releases'
+A host deploys what its target in build-data (git, `main`) names; build-data's
 `CLAUDE.md` (_How it's used_) has the steps. The deployment team owns it.
 
 - **The target already names this `-SNAPSHOT`:** push the host from build-ops' `ansible/`
@@ -132,7 +132,7 @@ A host deploys what its target in build-releases (git, `main`) names; build-rele
   version deploys its newest build, and the deploy log records which one it got.
 - **A new `-SNAPSHOT` version:** set it in `pom.xml` and publish it (`mvn clean deploy`, or
   let the app's trigger build it), then tell the deployment team the version and point them
-  at the commit's `deploy/templates/`. They add `versions/<app>/<version>/` to build-releases
+  at the commit's `deploy/templates/`. They add `versions/<app>/<version>/` to build-data
   (`version.properties`, `artifact=<coordinates>`, and `templates/`, those files as they
   are), change the app's line in `vm-targets/<host>/target.properties` with the app's files
   if the format changed, push it to `main`, and push the host.
@@ -141,7 +141,7 @@ A snapshot's earlier build can't be named again: to roll back, name a release.
 
 ## Changing the format
 
-A version's folder in build-releases never changes once it's written, a `-SNAPSHOT`'s
+A version's folder in build-data never changes once it's written, a `-SNAPSHOT`'s
 included. To add, rename or drop a key or a file in `deploy/templates/`, bump the version
 in `pom.xml`, and tell the deployment team: they add the new version with the new
 templates. Nothing in the build checks this: a target written for the new keys would fail

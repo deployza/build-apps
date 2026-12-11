@@ -34,7 +34,7 @@ steps live here once, not copied per project.
   `mvn clean deploy`, then tags the source commit with the release version and
   pushes the tag to `github.com`. An app's pipeline may pass `--app <app>`, which does
   nothing since 2026-12-11: a build publishes its artifact alone, and the deployment team
-  writes the app version, `versions/<app>/<version>/`, in build-releases (git). It's still
+  writes the app version, `versions/<app>/<version>/`, in build-data (git). It's still
   accepted so the pipelines that pass it build unchanged; their owners drop it.
 - `publish-file.sh` — publishes a file Maven doesn't build (first, infra-helm's
   chart `.tgz`) with `mvn deploy:deploy-file`, under the coordinates it's given:
