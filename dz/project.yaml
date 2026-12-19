@@ -1,10 +1,13 @@
 # What this repo is, for the editor and the automated coding system. The schema is
 # ai-harness's plugins/dz-code/schemas/dz-project.schema.json.
 #
-# An ops repo: it builds, ships or runs software that no project calls. It declares no
-# stacks and publishes nothing; its rules are ai-harness's ops-standards.
+# An ops repo: it builds, ships or runs software that no project calls. It publishes
+# nothing; its rules are ai-harness's ops-standards, and its scripts' stack's, shell-standards.
 name: build-apps
 kind: ops
 designs: [design-platform, design-platform/build]    # the factory's design; the design of the build and operations
+designs-excluded: [design-blueprints/libraries]   # its code is bash scripts, which add no external library; what it installs is the platform's design's
+stacks:
+  - name: shell
 commands:
   build: bash check.sh            # its own check: offline, and it writes nothing outside a temporary folder
