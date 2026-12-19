@@ -24,10 +24,8 @@
       <password>__ACCESS_TOKEN__</password>
     </server>
     <server>
-      <!-- Deploy credential only. The repository is public (allUsers has
-           roles/artifactregistry.reader), so no <server> entry is needed to
-           consume it — only to push to it. Not currently used for deploys —
-           see the comment on public_release in artifact-registry.tf. -->
+      <!-- Deploy credential only: the repository is public (allUsers reads it), so
+           only a push needs a <server> entry. No build deploys to it today. -->
       <id>public-release-taiwan</id>
       <username>oauth2accesstoken</username>
       <password>__ACCESS_TOKEN__</password>

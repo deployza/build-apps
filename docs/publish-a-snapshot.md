@@ -13,8 +13,7 @@ build-data (git), once you tell them the version is built.
 The developer groups, `gcp-api` and `gcp-ziniapps`, hold `roles/artifactregistry.writer` on
 `private-snapshot-taiwan` and nothing more. They read `private-release-taiwan` and the two
 Maven Central remotes, `maven-central-taiwan` and `maven-central-plugin-taiwan`, so a laptop
-build resolves everything straight from Artifact Registry. The grants are build-terraform's
-(`dz-builds/artifact-registry.tf`).
+build resolves everything straight from Artifact Registry. The grants are build-terraform's.
 
 ## Setting up, once
 
@@ -104,8 +103,7 @@ POM needs a build extension.
 
 ## Publishing a snapshot
 
-In the app's repo, on a commit whose `pom.xml` version ends in `-SNAPSHOT`, a version Cloud
-Build has built once (_Naming it in a target_, below):
+In the app's repo, on a commit whose `pom.xml` version ends in `-SNAPSHOT`:
 
 ```bash
 mvn clean deploy
@@ -122,30 +120,14 @@ gcloud artifacts versions list --project=dz-builds --location=asia-east1 \
   --repository=private-snapshot-taiwan --package=<groupId>:<artifactId>
 ```
 
-## Naming it in a target
+## Telling the deployment team
 
-A host deploys what its target in build-data (git, `main`) names; build-data's
-`CLAUDE.md` (_How it's used_) has the steps. The deployment team owns it.
-
-- **The target already names this `-SNAPSHOT`:** push the host from build-ops' `ansible/`
-  folder (`cd ansible && ansible-playbook playbooks/<host>.yml --tags <app>`). A `-SNAPSHOT`
-  version deploys its newest build, and the deploy log records which one it got.
-- **A new `-SNAPSHOT` version:** set it in `pom.xml` and publish it (`mvn clean deploy`, or
-  let the app's trigger build it), then tell the deployment team the version and point them
-  at the commit's `deploy/templates/`. They add `versions/<app>/<version>/` to build-data
-  (`version.properties`, `artifact=<coordinates>`, and `templates/`, those files as they
-  are), change the app's line in `vm-targets/<host>/target.properties` with the app's files
-  if the format changed, push it to `main`, and push the host.
-
-A snapshot's earlier build can't be named again: to roll back, name a release.
-
-## Changing the format
-
-A version's folder in build-data never changes once it's written, a `-SNAPSHOT`'s
-included. To add, rename or drop a key or a file in `deploy/templates/`, bump the version
-in `pom.xml`, and tell the deployment team: they add the new version with the new
-templates. Nothing in the build checks this: a target written for the new keys would fail
-its check against the old version's templates (BLD-26) when it's pushed.
+A host deploys what the deployment team names for it in build-data (git). Once the
+`-SNAPSHOT` is published, tell them the version and point them at the commit's
+`deploy/templates/`. A version they've recorded never changes, a `-SNAPSHOT`'s included: to
+add, rename or drop a key or a file in `deploy/templates/`, bump the version in `pom.xml`
+first. A `-SNAPSHOT` deploys its newest build, so its earlier builds can't be named again:
+to roll back, name a release.
 
 ## A release from your machine fails
 
