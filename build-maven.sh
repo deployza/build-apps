@@ -1,23 +1,18 @@
 #!/bin/bash
 # Builds and publishes a Maven project, then tags the commit with its version (BLD-6).
 #
-#   ./build-apps/build-maven.sh [--app <app>]
+#   ./build-apps/build-maven.sh
 #
-# --app <app> is accepted and does nothing (since 2026-12-11), so the app pipelines that still
-# pass it build unchanged: a build publishes its artifact alone, and the deployment team writes
-# the app version, versions/<app>/<version>/, in build-data (design-platform's decision
-# "2026-12-11: Builds publish artifacts; the deployment team owns build-releases").
+# It takes no arguments: a build publishes its artifact alone; the app version is the
+# deployment team's, in build-data.
+# Exit: 0 built, published and tagged; 2 an argument given (usage on stderr); any other, the
+# failing command's own code.
 set -euo pipefail
 
 # The build's workspace; BUILD_MAVEN_WORKSPACE is for tests/build-maven-test.sh only.
 WS="${BUILD_MAVEN_WORKSPACE:-/workspace}"
 
-APP=""
-case "$#:${1:-}" in
-  0:) ;;
-  2:--app) APP="$2" ;;
-  *) echo "usage: build-maven.sh [--app <app>]" >&2; exit 1 ;;
-esac
+[ "$#" = 0 ] || { echo "usage: build-maven.sh (no arguments)" >&2; exit 2; }
 
 # evaluate <expression>: the project's value for it, by Maven, with a time limit (GEN-10).
 evaluate() {
@@ -41,9 +36,6 @@ VERSION=$(evaluate project.version)
 
 echo "VERSION=$VERSION" >> "$WS/version.txt"
 
-# --app: nothing to publish but the artifact (the header says why)
-[ -z "$APP" ] || echo "***** --app $APP: the app version is the deployment team's, in build-data; publishing the artifact alone"
-
 # CONFIGURE GITHUB CREDENTIALS
 echo "***** configuring .git-credentials"
 # The connector's OAuth token (deployza-github-github-oauthtoken-f606bd) is read-only and
@@ -58,7 +50,7 @@ git config --global credential.helper "store --file=$WS/.git-credentials"
 echo "https://x-access-token:${GITHUB_TOKEN}@github.com" > "$WS/.git-credentials"
 
 # RUN MAVEN
-echo "***** runing maven"
+echo "***** running maven"
 mvn -B -s "$WS/.m2/settings.xml" -Dmaven.repo.local="$WS/.m2" clean deploy
 
 #TAG SOURCE CODE

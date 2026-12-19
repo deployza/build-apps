@@ -16,8 +16,8 @@ shell scripts across the `Build/` repos; this file keeps only what's true of thi
 **The check** is `bash check.sh` (`commands.build`): every shell script and
 `maven-settings.xml` parse, `tests/publish-file-test.sh` runs `publish-file.sh`
 against stubbed `gcloud`, `mvn` and `curl` and a local git origin,
-and `tests/build-maven-test.sh` runs `build-maven.sh`
-with and without `--app`, in a workspace under its temporary folder
+and `tests/build-maven-test.sh` runs `build-maven.sh`,
+and refuses it an argument, in a workspace under its temporary folder
 (`BUILD_MAVEN_WORKSPACE`, for the test alone). It runs offline and
 writes nothing outside a temporary folder it removes.
 
@@ -32,10 +32,8 @@ steps live here once, not copied per project.
   Manager (`deployza-github-fine-grained-token`, a fine-grained PAT with
   Contents:write), runs
   `mvn clean deploy`, then tags the source commit with the release version and
-  pushes the tag to `github.com`. An app's pipeline may pass `--app <app>`, which does
-  nothing since 2026-12-11: a build publishes its artifact alone, and the deployment team
-  writes the app version, `versions/<app>/<version>/`, in build-data (git). It's still
-  accepted so the pipelines that pass it build unchanged; their owners drop it.
+  pushes the tag to `github.com`. It takes no arguments: a build publishes its artifact
+  alone, and the deployment team writes the app version in build-data (git).
 - `publish-file.sh` — publishes a file Maven doesn't build (first, infra-helm's
   chart `.tgz`) with `mvn deploy:deploy-file`, under the coordinates it's given:
   `<file> <groupId>:<artifactId>:<version>:<type> <tag>`. A `-SNAPSHOT` goes to
@@ -48,16 +46,13 @@ steps live here once, not copied per project.
 - `maven-settings.xml` — Artifact Registry Maven server auth; the
   `__ACCESS_TOKEN__` placeholder is replaced at build time.
 - `docs/publish-a-snapshot.md` — the developers' guide: publishing a `-SNAPSHOT`
-  from their own machine with their gcloud token, and naming it in a target. A
+  from their own machine with their gcloud token, and telling the deployment team. A
   laptop never uses `maven-settings.xml`.
 
 ## Gotchas
 
-- This repo was renamed (`build-scripts` → `build-app-scripts` → `build-apps`).
-  Callers (e.g. `build-parent-pom/cloudbuild.yaml`) clone
-  `https://github.com/deployza/build-apps.git`, but one still clones
-  `https://bitbucket.org/deployza/build-scripts.git`: `infra-zookeeper`'s
-  `cloudbuild.yaml`. Changing them is up to their owners.
+- This repo was renamed (`build-scripts` → `build-app-scripts` → `build-apps`); callers
+  clone `https://github.com/deployza/build-apps.git`.
 - Source is on GitHub via Cloud Build's Git connector (browser OAuth). The
   connector's token (`deployza-github-github-oauthtoken-f606bd` in `dz-builds`)
   is read-only and cannot push — pushing tags with it returns HTTP 403. So

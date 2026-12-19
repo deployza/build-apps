@@ -9,9 +9,8 @@ source commit with the release version and pushes the tag to GitHub.
 `publish-file.sh` publishes a file Maven doesn't build, first a Helm chart's `.tgz`, under
 the coordinates it's given: a `-SNAPSHOT` every time, a release once (the same contents
 pass, others fail), then tags the release's commit. A build publishes artifacts only: an
-app's version, its `deploy/templates/` as `versions/<app>/<version>/`, is written by the
-deployment team in build-data (git), not by a build (`build-maven.sh --app` is accepted
-and does nothing since 2026-12-11). `maven-settings.xml` is the Artifact
+app's version, with its `deploy/templates/`, is written by the
+deployment team in build-data (git), not by a build. `maven-settings.xml` is the Artifact
 Registry server auth, its token substituted at build time.
 
 ## Where it runs

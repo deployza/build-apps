@@ -25,7 +25,7 @@ done < <(files)
 # publish-file.sh against stubbed gcloud, mvn and curl, and a local git origin. Its
 # failures go to stderr.
 bash tests/publish-file-test.sh >/dev/null || fail "tests/publish-file-test.sh failed"
-# build-maven.sh, with and without --app, which publishes nothing more.
+# build-maven.sh, which deploys and tags, and refuses any argument.
 bash tests/build-maven-test.sh >/dev/null || fail "tests/build-maven-test.sh failed"
 
 # A Python that runs: python3, else python (on Windows, python3 may be a store stub).

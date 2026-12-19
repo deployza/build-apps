@@ -1,8 +1,7 @@
 #!/bin/bash
-# build-maven.sh, offline, run by check.sh: a library and an app (--app, which publishes no
-# version since 2026-12-11) deploy and are tagged the same way. gcloud, mvn and timeout are
-# stubs; git is real, with a bare repository as origin and no user or system config. It writes only under its own temporary
-# folder, removed on exit.
+# build-maven.sh, offline, run by check.sh: a project deploys and is tagged, and any argument
+# is refused. gcloud, mvn and timeout are stubs; git is real, with a bare repository as origin
+# and no user or system config. It writes only under its own temporary folder, removed on exit.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -78,23 +77,19 @@ run() {
 }
 calls() { [ "$(cut -d' ' -f1 "$CALLS" | tr '\n' ' ')" = "$1" ]; }
 tagged() { git --git-dir="$T/origin.git" rev-parse -q --verify refs/tags/1.0-SNAPSHOT >/dev/null; }
+untagged() { ! tagged; }
 untag() { git --git-dir="$T/origin.git" tag -d 1.0-SNAPSHOT >/dev/null 2>&1 || true; }
 
-check "a library builds without --app" run 0
+check "a project builds" run 0
 check "  deploying, and publishing no version" calls "mvn "
 check "  and is tagged" tagged
 check "  with the token in its settings" grep -q fake-access-token "$T/ws/.m2/settings.xml"
 untag
 
-check "an app builds with --app" run 0 --app family-auth
-check "  deploying, and publishing no version" calls "mvn "
-check "  saying so" grep -q "the app version is the deployment team's" "$T/out"
-check "  and is tagged" tagged
-untag
-
-check "--app with no name fails" run 1 --app
-check "another argument fails" run 1 --application family-auth
+check "an argument fails" run 2 --app family-auth
+check "  printing the usage" grep -q "usage: build-maven.sh" "$T/out"
 check "  before anything runs" calls ""
+check "  and tags nothing" untagged
 check "no secret is printed" sh -c '! grep -qE "fake-access-token|fake-pat" "$1"' - "$T/all-out"
 
 [ "$failures" = 0 ] || { echo "build-maven-test: $failures failed" >&2; exit 1; }
