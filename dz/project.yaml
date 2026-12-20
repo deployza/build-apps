@@ -5,7 +5,7 @@
 # nothing; its rules are ai-harness's ops-standards, and its scripts' stack's, shell-standards.
 name: build-apps
 kind: ops
-designs: [design-platform, design-platform/build]    # the factory's design; the design of the build and operations
+designs: [design-platform, design-platform/build]    # the factory's design; the design of the build
 designs-excluded: [design-blueprints/libraries]   # its code is bash scripts, which add no external library; what it installs is the platform's design's
 stacks:
   - name: shell

@@ -3,7 +3,7 @@
 Guidance for Claude Code when working in this repository.
 
 Read the architecture docs first. `dz/project.yaml` names design-platform as a whole (the
-factory's design) and its `build` area, which holds the Cloud Build, deploy and Terraform
+factory's design) and its `build` area, which holds the end-to-end build
 architecture: `design-platform:docs/design/build/overview.md`, read with dz-context's
 `read_file`.
 
