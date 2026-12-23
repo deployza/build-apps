@@ -346,13 +346,5 @@
     "additionalDirectories": [
       "~/.dz"
     ]
-  },
-  "allowedMcpServers": [
-    {
-      "serverUrl": "https://src-mcp.deployza.com/mcp"
-    },
-    {
-      "serverUrl": "https://src-graphify.deployza.com/mcp"
-    }
-  ]
+  }
 }
